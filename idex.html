@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChakraGram</title>
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff; --surface-2: #f2f2f7; --text: #111827;
+      --muted: #6b7280; --border: #e5e7eb; --accent: #e1306c;
+      --grad: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      --grad-soft: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 50%, #a18cd1 100%);
+      --danger: #ef4444; --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+    body.dark {
+      --bg: #09090b; --surface: #121215; --surface-2: #1f1f23; --text: #f9fafb;
+      --muted: #9ca3af; --border: #27272a; --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    .app-shell { min-height: 100%; display: flex; justify-content: center; align-items: flex-start; background: radial-gradient(circle at 10% 10%, rgba(240,148,51,0.14), transparent 35%), radial-gradient(circle at 90% 20%, rgba(220,39,67,0.14), transparent 35%), var(--bg); }
+    .app { width: 100%; max-width: 480px; min-height: 100vh; background: var(--surface); display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow); }
+    @media (min-width: 540px) { .app-shell { padding: 18px 12px; } .app { min-height: calc(100vh - 36px); max-height: calc(100vh - 36px); border-radius: 28px; overflow: hidden; border: 1px solid var(--border); } }
+    button { font: inherit; border: none; background: none; color: inherit; cursor: pointer; }
+    input, textarea { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; width: 100%; outline: none; }
+    .btn-primary { background: var(--grad); color: #fff; font-weight: 700; padding: 12px 16px; border-radius: 12px; width: 100%; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); font-weight: 600; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.12); color: var(--danger); font-weight: 700; padding: 8px 12px; border-radius: 10px; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .brand { font-size: 24px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-flex; align-items: center; gap: 6px; }
+    .top-header { height: 58px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; gap: 4px; }
+    .badge-dot { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; border: 1.5px solid var(--surface); }
+    .main-scroll { flex: 1; overflow-y: auto; padding-bottom: 72px; }
+    .auth-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 28px 22px; gap: 18px; }
+    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 13px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); padding: 4px; border-radius: 12px; gap: 4px; }
+    .auth-tab { padding: 9px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--muted); }
+    .auth-tab.active { background: var(--surface); color: var(--text); }
+    .demo-hint { font-size: 12px; color: var(--muted); background: var(--surface-2); padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--border); }
+    .stories-bar { display: flex; gap: 12px; padding: 12px 14px; overflow-x: auto; border-bottom: 1px solid var(--border); }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 68px; flex-shrink: 0; }
+    .story-ring { width: 64px; height: 64px; border-radius: 50%; padding: 2.5px; background: var(--grad); position: relative; display: flex; align-items: center; justify-content: center; }
+    .story-ring.seen { background: var(--border); }
+    .story-ring.add-ring { background: var(--surface-2); border: 2px dashed #dc2743; }
+    .story-avatar { width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid var(--surface); overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; }
+    .story-avatar img, .avatar-sm-inner img, .avatar-lg-inner img, .post-media img, .grid-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .story-plus { position: absolute; bottom: 0; right: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--surface); }
+    .story-name { font-size: 11px; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .post-card { border-bottom: 1px solid var(--border); background: var(--surface); }
+    .post-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; }
+    .post-user { display: flex; align-items: center; gap: 10px; }
+    .avatar-sm { width: 36px; height: 36px; border-radius: 50%; padding: 2px; background: var(--grad); flex-shrink: 0; }
+    .avatar-sm-inner { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--surface); overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 13px; }
+    .post-media { width: 100%; aspect-ratio: 4 / 4; position: relative; overflow: hidden; background: var(--surface-2); display: flex; align-items: center; justify-content: center; user-select: none; }
+    .art-card { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; color: #fff; font-weight: 800; }
+    .art-emoji { font-size: 56px; margin-bottom: 12px; }
+    .art-title { font-size: 24px; line-height: 1.2; }
+    .art-sub { font-size: 13px; opacity: 0.92; margin-top: 8px; }
+    .heart-burst { position: absolute; font-size: 86px; color: #fff; pointer-events: none; opacity: 0; transform: scale(0.4); }
+    .heart-burst.pop { animation: heartPop 0.65s ease-out forwards; }
+    @keyframes heartPop { 0%{opacity:0;transform:scale(.4)} 30%{opacity:1;transform:scale(1.18)} 65%{opacity:1;transform:scale(.95)} 100%{opacity:0;transform:scale(1.25)} }
+    .post-actions { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 2px; }
+    .post-actions-left { display: flex; align-items: center; gap: 2px; }
+    .post-body { padding: 2px 14px 14px; font-size: 14px; line-height: 1.45; }
+    .post-likes { font-weight: 700; margin-bottom: 4px; }
+    .post-comments-link { color: var(--muted); font-size: 13px; margin-top: 5px; display: inline-block; }
+    .post-time { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; }
+    .reels-container { height: calc(100vh - 122px); overflow-y: auto; scroll-snap-type: y mandatory; background: #000; }
+    @media (min-width: 540px) { .reels-container { height: calc(100vh - 160px); } }
+    .reel-card { position: relative; width: 100%; height: 100%; scroll-snap-align: start; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .reel-bg-anim { position: absolute; inset: 0; animation: reelShift 8s ease-in-out infinite alternate; }
+    @keyframes reelShift { 0%{transform:scale(1)} 100%{transform:scale(1.08) rotate(1.5deg)} }
+    .reel-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.08) 45%, rgba(0,0,0,.28) 100%); pointer-events: none; }
+    .reel-center { position: relative; z-index: 2; text-align: center; padding: 24px; max-width: 85%; }
+    .reel-disc { width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; font-size: 42px; animation: spinSlow 9s linear infinite; }
+    @keyframes spinSlow { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+    .reel-info { position: absolute; left: 14px; right: 74px; bottom: 22px; z-index: 3; }
+    .reel-actions { position: absolute; right: 10px; bottom: 22px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .reel-action-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-size: 12px; font-weight: 700; }
+    .profile-wrap { padding: 16px 14px 20px; }
+    .profile-top { display: flex; align-items: center; gap: 18px; }
+    .avatar-lg { width: 82px; height: 82px; border-radius: 50%; padding: 3px; background: var(--grad); flex-shrink: 0; }
+    .avatar-lg-inner { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--surface); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #fff; background: var(--grad-soft); }
+    .profile-stats { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; }
+    .stat-num { font-size: 17px; font-weight: 800; }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .profile-bio { margin-top: 12px; font-size: 14px; line-height: 1.45; }
+    .profile-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .profile-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 16px; }
+    .profile-tab { padding: 11px 6px; font-size: 13px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; }
+    .profile-tab.active { color: var(--text); border-bottom-color: #dc2743; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 2px; }
+    .grid-tile { aspect-ratio: 1 / 1; position: relative; overflow: hidden; background: var(--surface-2); cursor: pointer; }
+    .tile-badge { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 20; }
+    .nav-btn { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .nav-btn.active { color: var(--text); }
+    .nav-create { width: 38px; height: 38px; border-radius: 12px; background: var(--grad); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.58); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px; }
+    @media (min-width: 540px) { .modal-backdrop { align-items: center; } }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: var(--surface); color: var(--text); border-radius: 22px; padding: 18px; border: 1px solid var(--border); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .modal-title { font-size: 16px; font-weight: 800; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch { width: 34px; height: 34px; border-radius: 10px; border: 2px solid transparent; }
+    .swatch.selected { border-color: var(--text); transform: scale(1.08); }
+    .story-viewer { position: fixed; inset: 0; background: #000; z-index: 150; display: none; flex-direction: column; justify-content: space-between; color: #fff; }
+    .story-viewer.open { display: flex; }
+    .story-progress { height: 3px; background: rgba(255,255,255,.28); margin: 12px 12px 8px; border-radius: 999px; overflow: hidden; }
+    .story-progress-fill { height: 100%; width: 0%; background: #fff; }
+    .story-viewer-top { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+    .story-viewer-content { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; }
+    .story-viewer-content img { max-width: 100%; max-height: 75vh; border-radius: 16px; object-fit: contain; }
+    .comments-list { display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; margin-bottom: 12px; }
+    .comment-row { display: flex; gap: 8px; font-size: 13px; background: var(--surface-2); padding: 9px 11px; border-radius: 12px; }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200; transition: transform .25s ease; pointer-events: none; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 14px; }
+  </style>
+</head><body>
+  <div class="app-shell">
+    <div class="app" id="appRoot">
+      <div id="authView" class="auth-screen" style="display:none;">
+        <div style="text-align:center;">
+          <div class="brand" style="font-size:34px;">🌀 ChakraGram</div>
+          <p style="font-size:13px; color:var(--muted); margin-top:6px;">Colorful Stories, Reels &amp; Moments</p>
+        </div>
+        <div class="auth-card">
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">Log In</button>
+            <button class="auth-tab" id="tabSignup" onclick="setAuthMode('signup')">Sign Up</button>
+          </div>
+          <div id="signupNameGroup" class="form-group" style="display:none; margin-bottom:4px;">
+            <label for="authDisplayName">Full Name</label>
+            <input id="authDisplayName" type="text" placeholder="e.g. Yug Bhankhariya" />
+          </div>
+          <div class="form-group" style="margin-bottom:4px;">
+            <label for="authUsername">Username</label>
+            <input id="authUsername" type="text" placeholder="e.g. yug_dev" />
+          </div>
+          <div class="form-group" style="margin-bottom:4px;">
+            <label for="authPassword">Password</label>
+            <input id="authPassword" type="password" placeholder="Enter password" />
+          </div>
+          <button class="btn-primary" id="authSubmitBtn" onclick="handleAuthSubmit()">Log In</button>
+          <div class="demo-hint"><strong>Quick Demo:</strong> Username <code>demo</code> &amp; Password <code>1234</code>. Saved in localStorage.</div>
+        </div>
+      </div>
+
+      <div id="mainApp" style="display:none; flex-direction:column; height:100%; flex:1; position:relative;">
+        <header class="top-header">
+          <div class="brand">🌀 ChakraGram</div>
+          <div class="header-actions">
+            <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+            <button class="icon-btn" onclick="openActivityModal()">🔔<span class="badge-dot"></span></button>
+            <button class="icon-btn" onclick="showToast('💬 DMs coming soon!')">✉️</button>
+          </div>
+        </header>
+        <main class="main-scroll" id="mainScroll">
+          <section id="viewHome"></section>
+          <section id="viewReels" style="display:none;"></section>
+          <section id="viewSaved" style="display:none;"></section>
+          <section id="viewProfile" style="display:none;"></section>
+        </main>
+        <nav class="bottom-nav">
+          <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span>🏠</span><span>Home</span></button>
+          <button class="nav-btn" data-tab="reels" onclick="switchTab('reels')"><span>🎬</span><span>Reels</span></button>
+          <button class="nav-btn" onclick="openCreateModal('post')"><span class="nav-create">+</span></button>
+          <button class="nav-btn" data-tab="saved" onclick="switchTab('saved')"><span>🔖</span><span>Saved</span></button>
+          <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span>👤</span><span>Profile</span></button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="createModal" onclick="closeBackdrop(event,'createModal')">
+    <div class="modal-sheet">
+      <div class="modal-head"><span class="modal-title">Create New</span><button class="icon-btn" onclick="closeModal('createModal')">✕</button></div>
+      <div class="auth-tabs" style="margin-bottom:14px;">
+        <button class="auth-tab active" id="createTabPost" onclick="setCreateType('post')">Post</button>
+        <button class="auth-tab" id="createTabStory" onclick="setCreateType('story')">Story</button>
+        <button class="auth-tab" id="createTabReel" onclick="setCreateType('reel')">Reel</button>
+      </div>
+      <div class="form-group"><label>Upload Image</label><input type="file" id="createFile" accept="image/*" onchange="handleImageFile(event,'create')" /></div>
+      <div class="form-group"><label>Or Image URL</label><input type="url" id="createUrl" placeholder="https://example.com/photo.jpg" /></div>
+      <div class="form-group"><label>Gradient Theme</label><div class="swatch-row" id="createSwatches"></div></div>
+      <div class="form-group"><label id="createTextLabel">Caption</label><textarea id="createCaption" rows="3"></textarea></div>
+      <div class="form-group"><label>Emoji</label><input type="text" id="createEmoji" value="✨" maxlength="4" /></div>
+      <button class="btn-primary" onclick="submitCreate()">Share Now</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="commentsModal" onclick="closeBackdrop(event,'commentsModal')">
+    <div class="modal-sheet">
+      <div class="modal-head"><span class="modal-title">Comments</span><button class="icon-btn" onclick="closeModal('commentsModal')">✕</button></div>
+      <div class="comments-list" id="commentsList"></div>
+      <div style="display:flex; gap:8px;">
+        <input id="commentInput" type="text" placeholder="Add a comment..." onkeydown="if(event.key==='Enter') submitComment();" />
+        <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="submitComment()">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editProfileModal" onclick="closeBackdrop(event,'editProfileModal')">
+    <div class="modal-sheet">
+      <div class="modal-head"><span class="modal-title">Edit Profile</span><button class="icon-btn" onclick="closeModal('editProfileModal')">✕</button></div>
+      <div class="form-group"><label>Avatar Upload</label><input type="file" id="editAvatarFile" accept="image/*" onchange="handleImageFile(event,'avatar')" /></div>
+      <div class="form-group"><label>Or Avatar URL</label><input type="url" id="editAvatarUrl" /></div>
+      <div class="form-group"><label>Display Name</label><input type="text" id="editDisplayName" /></div>
+      <div class="form-group"><label>Username</label><input type="text" id="editUsername" /></div>
+      <div class="form-group"><label>Bio</label><textarea id="editBio" rows="3"></textarea></div>
+      <button class="btn-primary" onclick="saveProfileChanges()">Save Profile</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="activityModal" onclick="closeBackdrop(event,'activityModal')">
+    <div class="modal-sheet">
+      <div class="modal-head"><span class="modal-title">Notifications</span><button class="icon-btn" onclick="closeModal('activityModal')">✕</button></div>
+      <div id="activityList" class="comments-list"></div>
+    </div>
+  </div>
+
+  <div class="story-viewer" id="storyViewer">
+    <div>
+      <div class="story-progress"><div class="story-progress-fill" id="storyProgressFill"></div></div>
+      <div class="story-viewer-top">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="avatar-sm" style="width:34px; height:34px;"><div class="avatar-sm-inner" id="storyViewerAvatar">C</div></div>
+          <div><div style="font-weight:700; font-size:14px;" id="storyViewerUser">user</div><div style="font-size:11px; opacity:.8;" id="storyViewerTime">Just now</div></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-danger" id="storyDeleteBtn" style="display:none; color:#fff; background:rgba(239,68,68,.85);" onclick="deleteCurrentStory()">Delete</button>
+          <button class="icon-btn" style="color:#fff;" onclick="closeStoryViewer()">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="story-viewer-content" id="storyViewerContent" onclick="nextStory()"></div>
+    <div style="padding:14px; text-align:center; font-size:12px; opacity:.8;">Tap anywhere for next story</div>
+  </div>
+  <div class="toast" id="toast"></div><script>
+    const STORAGE_KEY = 'chakragram_state_v2';
+    const GRADIENTS = [
+      'linear-gradient(135deg, #f09433 0%, #e6683c 35%, #dc2743 70%, #bc1888 100%)',
+      'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      'linear-gradient(135deg, #ff0844 0%, #ffb199 100%)',
+      'linear-gradient(135deg, #00c6fb 0%, #005bea 100%)',
+      'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+      'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
+    ];
+    let authMode='login', currentTab='home', profileSubTab='posts', createType='post', selectedGrad=GRADIENTS[0], tempCreateImg='', tempAvatarImg='', activeCommentTarget=null, activeStoryIdx=0, storyTimer=null, lastTap=0;
+
+    function safeLoad(){ try{ const r=localStorage.getItem(STORAGE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+    function safeSave(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ showToast('Storage full'); } }
+    function defaultState(){
+      return {
+        theme:'light', currentUser:null,
+        users:{ demo:{ username:'demo', password:'1234', displayName:'ChakraGram Creator', bio:'Colorful vibes ✨', avatar:'', avatarGrad:GRADIENTS[0], followers:1248, following:312 } },
+        stories:[
+          { id:'s1', username:'maya_art', displayName:'Maya', emoji:'🌅', caption:'Golden hour vibes!', gradient:GRADIENTS[5], image:'', time:'2h ago', seen:false },
+          { id:'s2', username:'rohan_clicks', displayName:'Rohan', emoji:'🎧', caption:'Late night coding', gradient:GRADIENTS[1], image:'', time:'4h ago', seen:false }
+        ],
+        posts:[
+          { id:'p1', username:'maya_art', caption:'Chasing colors today ✨🌈', emoji:'🌈', title:'Live in Full Color', sub:'ChakraGram', gradient:GRADIENTS[0], image:'', likes:['rohan_clicks'], savedBy:[], comments:[{username:'rohan_clicks',text:'Love this!'}], time:'2 HOURS AGO' },
+          { id:'p2', username:'rohan_clicks', caption:'Single-file magic 🚀', emoji:'🚀', title:'Create. Ship. Shine.', sub:'GitHub Pages', gradient:GRADIENTS[3], image:'', likes:['maya_art'], savedBy:[], comments:[], time:'5 HOURS AGO' }
+        ],
+        reels:[
+          { id:'r1', username:'maya_art', emoji:'🔥', title:'Neon Nights', caption:'Turn up the color! ✨', gradient:GRADIENTS[2], image:'', likes:['rohan_clicks'], savedBy:[], comments:[], time:'3h ago' }
+        ],
+        notifications:['❤️ maya_art liked a post', '✨ Welcome to ChakraGram!']
+      };
+    }
+    let state = safeLoad() || defaultState();
+    const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    function showToast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2300); }
+    function applyTheme(){ document.body.classList.toggle('dark', state.theme==='dark'); const b=document.getElementById('themeBtn'); if(b) b.textContent=state.theme==='dark'?'☀️':'🌙'; }
+    function toggleTheme(){ state.theme=state.theme==='dark'?'light':'dark'; safeSave(); applyTheme(); }
+    function getUserObj(u){ return state.users[u] || { username:u, displayName:u, bio:'', avatar:'', avatarGrad:GRADIENTS[0], followers:100, following:50 }; }
+    function renderAvatarContent(u){ return u.avatar ? `<img src="${esc(u.avatar)}" onerror="this.remove();" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${u.avatarGrad||GRADIENTS[0]};">${esc((u.displayName||u.username||'C')[0].toUpperCase())}</div>`; }
+
+    function setAuthMode(m){ authMode=m; document.getElementById('tabLogin').classList.toggle('active',m==='login'); document.getElementById('tabSignup').classList.toggle('active',m==='signup'); document.getElementById('signupNameGroup').style.display=m==='signup'?'flex':'none'; document.getElementById('authSubmitBtn').textContent=m==='signup'?'Create Account':'Log In'; }
+    function handleAuthSubmit(){
+      const u=document.getElementById('authUsername').value.trim().toLowerCase(), p=document.getElementById('authPassword').value.trim(), dn=document.getElementById('authDisplayName').value.trim();
+      if(!u||!p) return showToast('Enter username & password');
+      if(authMode==='signup'){
+        if(state.users[u]) return showToast('Username exists');
+        state.users[u]={username:u,password:p,displayName:dn||u,bio:'New on ChakraGram ✨',avatar:'',avatarGrad:GRADIENTS[0],followers:1,following:2};
+        state.currentUser=u; safeSave(); initApp();
+      } else {
+        if(!state.users[u]||state.users[u].password!==p) return showToast('Invalid login (demo / 1234)');
+        state.currentUser=u; safeSave(); initApp();
+      }
+    }
+    function logout(){ state.currentUser=null; safeSave(); initApp(); }
+    function initApp(){ applyTheme(); const ok=state.currentUser && state.users[state.currentUser]; document.getElementById('authView').style.display=ok?'none':'flex'; document.getElementById('mainApp').style.display=ok?'flex':'none'; if(ok) switchTab(currentTab); }
+    function switchTab(t){
+      currentTab=t;
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+      ['home','reels','saved','profile'].forEach(k=>document.getElementById('view'+k[0].toUpperCase()+k.slice(1)).style.display=k===t?'block':'none');
+      if(t==='home') renderHome(); if(t==='reels') renderReels(); if(t==='saved') renderSaved(); if(t==='profile') renderProfile();
+    }
+
+    function renderHome(){
+      const me=state.users[state.currentUser];
+      const stories=`<div class="stories-bar"><button class="story-item" onclick="openCreateModal('story')"><div class="story-ring add-ring"><div class="story-avatar">${renderAvatarContent(me)}</div><span class="story-plus">+</span></div><span class="story-name">Your Story</span></button>` +
+        state.stories.map((s,i)=>`<button class="story-item" onclick="openStoryViewer(${i})"><div class="story-ring ${s.seen?'seen':''}"><div class="story-avatar">${s.image?`<img src="${esc(s.image)}" />`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${s.gradient};">${esc(s.emoji||'✨')}</div>`}</div></div><span class="story-name">${esc(s.username===me.username?'You':s.username)}</span></button>`).join('') + `</div>`;
+      const posts=state.posts.length?state.posts.map(p=>{
+        const u=getUserObj(p.username), mine=p.username===state.currentUser, liked=p.likes.includes(state.currentUser), saved=p.savedBy.includes(state.currentUser);
+        return `<article class="post-card"><div class="post-head"><div class="post-user"><div class="avatar-sm"><div class="avatar-sm-inner">${renderAvatarContent(u)}</div></div><div><div style="font-size:14px;font-weight:700;">${esc(u.username)}</div></div></div>${mine?`<button class="btn-danger" onclick="deletePost('${p.id}')">Delete</button>`:''}</div>
+          <div class="post-media" onclick="handleDoubleTap(event,'post','${p.id}')">${p.image?`<img src="${esc(p.image)}" />`:`<div class="art-card" style="background:${p.gradient};"><div class="art-emoji">${esc(p.emoji||'✨')}</div><div class="art-title">${esc(p.title||p.caption)}</div></div>`}<div class="heart-burst" id="heart-post-${p.id}">❤️</div></div>
+          <div class="post-actions"><div class="post-actions-left"><button class="icon-btn" onclick="toggleLike('post','${p.id}')">${liked?'❤️':'🤍'}</button><button class="icon-btn" onclick="openComments('post','${p.id}')">💬</button><button class="icon-btn" onclick="shareItem('post','${p.id}')">📤</button></div><button class="icon-btn" onclick="toggleSave('post','${p.id}')">${saved?'🔖':'📑'}</button></div>
+          <div class="post-body"><div class="post-likes">${p.likes.length} likes</div><div><strong>${esc(p.username)}</strong> ${esc(p.caption)}</div><button class="post-comments-link" onclick="openComments('post','${p.id}')">${p.comments.length?`View all ${p.comments.length} comments`:'Add a comment...'}</button><div class="post-time">${esc(p.time||'JUST NOW')}</div></div></article>`;
+      }).join(''):`<div class="empty-state">No posts yet.</div>`;
+      document.getElementById('viewHome').innerHTML=stories+posts;
+    }
+
+    function renderReels(){
+      document.getElementById('viewReels').innerHTML=`<div class="reels-container">`+state.reels.map(r=>{
+        const mine=r.username===state.currentUser, liked=r.likes.includes(state.currentUser), saved=r.savedBy.includes(state.currentUser);
+        return `<div class="reel-card">${r.image?`<img src="${esc(r.image)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />`:`<div class="reel-bg-anim" style="background:${r.gradient};"></div>`}<div class="reel-overlay"></div>
+          <div class="reel-center" onclick="handleDoubleTap(event,'reel','${r.id}')"><div class="reel-disc">${esc(r.emoji||'🎬')}</div><div style="font-size:26px;font-weight:800;">${esc(r.title||r.caption)}</div></div>
+          <div class="heart-burst" id="heart-reel-${r.id}">❤️</div>
+          <div class="reel-info"><div style="font-weight:800;">@${esc(r.username)}</div><div>${esc(r.caption)}</div></div>
+          <div class="reel-actions">
+            <button class="reel-action-btn" onclick="toggleLike('reel','${r.id}')"><span>${liked?'❤️':'🤍'}</span><span>${r.likes.length}</span></button>
+            <button class="reel-action-btn" onclick="openComments('reel','${r.id}')"><span>💬</span><span>${r.comments.length}</span></button>
+            <button class="reel-action-btn" onclick="toggleSave('reel','${r.id}')"><span>${saved?'🔖':'📑'}</span><span>Save</span></button>
+            ${mine?`<button class="reel-action-btn" onclick="deleteReel('${r.id}')"><span>🗑️</span><span>Del</span></button>`:''}
+          </div></div>`;
+      }).join('')+`</div>`;
+    }
+
+    function renderSaved(){
+      const all=[...state.posts.filter(p=>p.savedBy.includes(state.currentUser)).map(x=>({...x,_k:'post'})),...state.reels.filter(r=>r.savedBy.includes(state.currentUser)).map(x=>({...x,_k:'reel'}))];
+      document.getElementById('viewSaved').innerHTML=`<div style="padding:14px;"><h2 style="font-size:18px;font-weight:800;">Saved (${all.length})</h2></div>`+(all.length?`<div class="grid-3">${all.map(i=>`<div class="grid-tile" onclick="switchTab('${i._k==='reel'?'reels':'home'}')">${i.image?`<img src="${esc(i.image)}" />`:`<div style="width:100%;height:100%;background:${i.gradient};display:flex;align-items:center;justify-content:center;font-size:32px;">${esc(i.emoji||'✨')}</div>`}<span class="tile-badge">${i._k==='reel'?'🎬':'🖼️'}</span></div>`).join('')}</div>`:`<div class="empty-state">Nothing saved yet.</div>`);
+    }
+
+    function renderProfile(){
+      const me=state.users[state.currentUser], myP=state.posts.filter(p=>p.username===me.username), myR=state.reels.filter(r=>r.username===me.username), myS=[...state.posts.filter(p=>p.savedBy.includes(me.username)).map(x=>({...x,_k:'post'})),...state.reels.filter(r=>r.savedBy.includes(me.username)).map(x=>({...x,_k:'reel'}))];
+      const grid=profileSubTab==='reels'?myR.map(x=>({...x,_k:'reel'})):profileSubTab==='saved'?myS:myP.map(x=>({...x,_k:'post'}));
+      document.getElementById('viewProfile').innerHTML=`<div class="profile-wrap"><div class="profile-top"><div class="avatar-lg"><div class="avatar-lg-inner">${renderAvatarContent(me)}</div></div><div class="profile-stats"><div><div class="stat-num">${myP.length+myR.length}</div><div class="stat-lbl">Posts</div></div><div><div class="stat-num">${me.followers}</div><div class="stat-lbl">Followers</div></div><div><div class="stat-num">${me.following}</div><div class="stat-lbl">Following</div></div></div></div>
+        <div class="profile-bio"><div style="font-weight:800;">${esc(me.displayName)}</div><div style="font-size:12px;color:var(--muted);">@${esc(me.username)}</div><div style="margin-top:4px;">${esc(me.bio)}</div></div>
+        <div class="profile-btns"><button class="btn-secondary" onclick="openEditProfile()">Edit Profile</button><button class="btn-danger" onclick="logout()">Log Out</button></div></div>
+        <div class="profile-tabs"><button class="profile-tab ${profileSubTab==='posts'?'active':''}" onclick="profileSubTab='posts';renderProfile();">Posts (${myP.length})</button><button class="profile-tab ${profileSubTab==='reels'?'active':''}" onclick="profileSubTab='reels';renderProfile();">Reels (${myR.length})</button><button class="profile-tab ${profileSubTab==='saved'?'active':''}" onclick="profileSubTab='saved';renderProfile();">Saved (${myS.length})</button></div>
+        ${grid.length?`<div class="grid-3">${grid.map(i=>`<div class="grid-tile" onclick="switchTab('${i._k==='reel'?'reels':'home'}')">${i.image?`<img src="${esc(i.image)}" />`:`<div style="width:100%;height:100%;background:${i.gradient};display:flex;align-items:center;justify-content:center;font-size:32px;">${esc(i.emoji||'✨')}</div>`}</div>`).join('')}</div>`:`<div class="empty-state">No items here.</div>`}`;
+    }
+
+    function handleDoubleTap(e,k,id){ const n=Date.now(); if(n-lastTap<300){ const list=k==='post'?state.posts:state.reels, it=list.find(x=>x.id===id); if(it&&!it.likes.includes(state.currentUser)){it.likes.push(state.currentUser);safeSave();switchTab(currentTab);} const h=document.getElementById(`heart-${k}-${id}`); if(h){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');} } lastTap=n; }
+    function toggleLike(k,id){ const list=k==='post'?state.posts:state.reels, it=list.find(x=>x.id===id); if(!it)return; const i=it.likes.indexOf(state.currentUser); if(i>=0)it.likes.splice(i,1);else it.likes.push(state.currentUser); safeSave(); switchTab(currentTab); }
+    function toggleSave(k,id){ const list=k==='post'?state.posts:state.reels, it=list.find(x=>x.id===id); if(!it)return; const i=it.savedBy.indexOf(state.currentUser); if(i>=0){it.savedBy.splice(i,1);showToast('Removed');}else{it.savedBy.push(state.currentUser);showToast('Saved 🔖');} safeSave(); switchTab(currentTab); }
+    function shareItem(){ showToast('Link ready to share! 📤'); }
+    function deletePost(id){ state.posts=state.posts.filter(p=>!(p.id===id&&p.username===state.currentUser)); safeSave(); renderHome(); showToast('Deleted'); }
+    function deleteReel(id){ state.reels=state.reels.filter(r=>!(r.id===id&&r.username===state.currentUser)); safeSave(); renderReels(); showToast('Deleted'); }
+    function openComments(k,id){ activeCommentTarget={k,id}; renderCommentsList(); document.getElementById('commentsModal').classList.add('open'); }
+    function renderCommentsList(){ const list=activeCommentTarget.k==='post'?state.posts:state.reels, it=list.find(x=>x.id===activeCommentTarget.id); document.getElementById('commentsList').innerHTML=it&&it.comments.length?it.comments.map(c=>`<div class="comment-row"><strong>@${esc(c.username)}</strong><span>${esc(c.text)}</span></div>`).join(''):`<div class="empty-state">No comments yet.</div>`; }
+    function submitComment(){ const inp=document.getElementById('commentInput'), t=inp.value.trim(); if(!t||!activeCommentTarget)return; const list=activeCommentTarget.k==='post'?state.posts:state.reels, it=list.find(x=>x.id===activeCommentTarget.id); it.comments.push({username:state.currentUser,text:t}); inp.value=''; safeSave(); renderCommentsList(); switchTab(currentTab); }
+
+    function openCreateModal(t='post'){ tempCreateImg=''; document.getElementById('createFile').value=''; document.getElementById('createUrl').value=''; document.getElementById('createCaption').value=''; setCreateType(t); renderSwatches(); document.getElementById('createModal').classList.add('open'); }
+    function setCreateType(t){ createType=t; ['post','story','reel'].forEach(k=>document.getElementById('createTab'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active',k===t)); }
+    function renderSwatches(){ document.getElementById('createSwatches').innerHTML=GRADIENTS.map(g=>`<button type="button" class="swatch ${g===selectedGrad?'selected':''}" style="background:${g};" onclick="selectedGrad='${g}';renderSwatches();"></button>`).join(''); }
+    function handleImageFile(e,tg){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ if(tg==='create')tempCreateImg=r.result; if(tg==='avatar')tempAvatarImg=r.result; showToast('Image ready!'); }; r.readAsDataURL(f); }
+    function submitCreate(){
+      const img=tempCreateImg||document.getElementById('createUrl').value.trim(), cap=document.getElementById('createCaption').value.trim()||'ChakraGram ✨', em=document.getElementById('createEmoji').value.trim()||'✨', me=state.users[state.currentUser];
+      if(createType==='post') state.posts.unshift({id:'p_'+Date.now(),username:me.username,caption:cap,emoji:em,title:cap.slice(0,28),gradient:selectedGrad,image:img,likes:[],savedBy:[],comments:[],time:'JUST NOW'});
+      else if(createType==='story') state.stories.unshift({id:'s_'+Date.now(),username:me.username,displayName:me.displayName,emoji:em,caption:cap,gradient:selectedGrad,image:img,time:'Just now',seen:false});
+      else state.reels.unshift({id:'r_'+Date.now(),username:me.username,emoji:em,title:cap.slice(0,22),caption:cap,gradient:selectedGrad,image:img,likes:[],savedBy:[],comments:[],time:'Just now'});
+      safeSave(); closeModal('createModal'); switchTab(createType==='reel'?'reels':'home'); showToast('Shared! ✨');
+    }
+
+    function openStoryViewer(i){ activeStoryIdx=i; showCurrentStory(); document.getElementById('storyViewer').classList.add('open'); }
+    function showCurrentStory(){
+      const s=state.stories[activeStoryIdx]; if(!s)return closeStoryViewer(); s.seen=true; safeSave();
+      const u=getUserObj(s.username); document.getElementById('storyViewerAvatar').innerHTML=renderAvatarContent(u); document.getElementById('storyViewerUser').textContent=s.username; document.getElementById('storyViewerTime').textContent=s.time||'Just now';
+      document.getElementById('storyDeleteBtn').style.display=s.username===state.currentUser?'inline-block':'none';
+      const c=document.getElementById('storyViewerContent'); c.style.background=s.image?'#000':s.gradient;
+      c.innerHTML=s.image?`<img src="${esc(s.image)}" />`:`<div class="art-card"><div class="art-emoji" style="font-size:70px;">${esc(s.emoji||'✨')}</div><div class="art-title">${esc(s.caption)}</div></div>`;
+      const f=document.getElementById('storyProgressFill'); f.style.transition='none'; f.style.width='0%'; clearTimeout(storyTimer);
+      setTimeout(()=>{f.style.transition='width 4.5s linear';f.style.width='100%';},40); storyTimer=setTimeout(nextStory,4600);
+    }
+    function nextStory(){ clearTimeout(storyTimer); if(activeStoryIdx<state.stories.length-1){activeStoryIdx++;showCurrentStory();}else closeStoryViewer(); }
+    function deleteCurrentStory(){ const s=state.stories[activeStoryIdx]; if(s&&s.username===state.currentUser){state.stories.splice(activeStoryIdx,1);safeSave();} closeStoryViewer(); }
+    function closeStoryViewer(){ clearTimeout(storyTimer); document.getElementById('storyViewer').classList.remove('open'); if(currentTab==='home')renderHome(); }
+
+    function openEditProfile(){ const me=state.users[state.currentUser]; tempAvatarImg=''; document.getElementById('editAvatarUrl').value=me.avatar&&!me.avatar.startsWith('data:')?me.avatar:''; document.getElementById('editDisplayName').value=me.displayName||''; document.getElementById('editUsername').value=me.username; document.getElementById('editBio').value=me.bio||''; document.getElementById('editProfileModal').classList.add('open'); }
+    function saveProfileChanges(){
+      const oldU=state.currentUser, newU=document.getElementById('editUsername').value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');
+      if(!newU)return showToast('Invalid username'); if(newU!==oldU&&state.users[newU])return showToast('Username taken');
+      const me=state.users[oldU]; me.displayName=document.getElementById('editDisplayName').value.trim()||newU; me.bio=document.getElementById('editBio').value.trim();
+      const uUrl=document.getElementById('editAvatarUrl').value.trim(); if(tempAvatarImg)me.avatar=tempAvatarImg; else if(uUrl)me.avatar=uUrl;
+      if(newU!==oldU){ me.username=newU; state.users[newU]=me; delete state.users[oldU]; state.currentUser=newU; state.posts.forEach(p=>{if(p.username===oldU)p.username=newU;}); state.reels.forEach(r=>{if(r.username===oldU)r.username=newU;}); state.stories.forEach(s=>{if(s.username===oldU)s.username=newU;}); }
+      safeSave(); closeModal('editProfileModal'); renderProfile(); showToast('Profile saved ✅');
+    }
+    function openActivityModal(){ document.getElementById('activityList').innerHTML=state.notifications.map(n=>`<div class="comment-row">${esc(n)}</div>`).join(''); document.getElementById('activityModal').classList.add('open'); }
+    function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+    function closeBackdrop(e,id){ if(e.target.id===id)closeModal(id); }
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
